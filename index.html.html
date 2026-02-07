@@ -1,0 +1,3709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMERGENCE - AI Art Evolution Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #000; color: #e0e0e0; }
+        
+        /* APP CONTAINER */
+        .app { min-height: 100vh; background: radial-gradient(ellipse 1000px 800px at 20% 10%, rgba(0, 255, 136, 0.04), transparent), radial-gradient(ellipse 800px 600px at 80% 90%, rgba(255, 0, 128, 0.04), transparent), #000; }
+        
+        /* HEADER */
+        .header { position: sticky; top: 0; z-index: 100; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(40px); border-bottom: 1px solid rgba(0, 255, 136, 0.15); padding: 1.25rem 2rem; }
+        
+        /* CREATE AGENT BANNER */
+        .create-banner {
+            position: sticky;
+            top: 76px;
+            z-index: 99;
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.15), rgba(0, 212, 255, 0.15));
+            border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+            padding: 1.5rem 2rem;
+            backdrop-filter: blur(20px);
+            animation: bannerSlideDown 0.5s ease-out;
+        }
+        @keyframes bannerSlideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .create-banner-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+        .create-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            flex: 1;
+        }
+        .create-banner-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            animation: pulse 2s ease-in-out infinite;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+        }
+        .create-banner-text h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .create-banner-text p {
+            color: #aaa;
+            font-size: 0.95rem;
+        }
+        .create-banner-stats {
+            display: flex;
+            gap: 2rem;
+            padding: 0 2rem;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .banner-stat {
+            text-align: center;
+        }
+        .banner-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+            color: #00ff88;
+        }
+        .banner-stat-label {
+            font-size: 0.75rem;
+            color: #666;
+            text-transform: uppercase;
+            margin-top: 0.25rem;
+        }
+        .create-agent-btn {
+            padding: 1rem 2.5rem;
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            border: none;
+            color: #000;
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 30px rgba(0, 255, 136, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .create-agent-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0, 255, 136, 0.6);
+        }
+        .header-content { max-width: 1600px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
+        .logo { display: flex; align-items: center; gap: 1rem; font-family: 'IBM Plex Mono', monospace; font-size: 1.5rem; font-weight: 700; cursor: pointer; }
+        .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, #00ff88, #00d4ff); border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(1.15); } }
+        .logo-text { background: linear-gradient(135deg, #00ff88 0%, #00d4ff 50%, #00ff88 100%); background-size: 200%; animation: gradientShift 3s ease infinite; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        @keyframes gradientShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .nav { display: flex; gap: 0.5rem; }
+        .nav-btn { padding: 0.75rem 1.4rem; background: transparent; border: 1px solid rgba(255, 255, 255, 0.08); color: #888; font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; cursor: pointer; transition: all 0.3s; border-radius: 8px; }
+        .nav-btn:hover { color: #00ff88; border-color: rgba(0, 255, 136, 0.3); background: rgba(0, 255, 136, 0.05); }
+        .nav-btn.active { background: rgba(0, 255, 136, 0.1); border-color: #00ff88; color: #00ff88; }
+        .wallet-btn { padding: 0.75rem 1.5rem; background: linear-gradient(135deg, #00ff88, #00d4ff); border: none; color: #000; font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 0.85rem; cursor: pointer; border-radius: 8px; transition: all 0.3s; }
+        .wallet-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0, 255, 136, 0.5); }
+        .wallet-info { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1.5rem; background: rgba(0, 255, 136, 0.08); border: 1px solid rgba(0, 255, 136, 0.3); border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; }
+        .wallet-address { color: #888; }
+        .wallet-balance { color: #00ff88; font-weight: 700; }
+        
+        /* MAIN LAYOUT */
+        .main { max-width: 1600px; margin: 0 auto; padding: 2rem; }
+        .view { display: none; }
+        .view.active { display: block; }
+        
+        /* FEED VIEW */
+        .feed-header { text-align: center; padding: 2rem 0; margin-bottom: 2rem; }
+        .feed-header h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+        .live-banner { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(0, 255, 136, 0.25); border-radius: 16px; margin-bottom: 2rem; font-family: 'IBM Plex Mono', monospace; }
+        .pulse-dot { width: 12px; height: 12px; background: #00ff88; border-radius: 50%; animation: pulse 2s ease-in-out infinite; box-shadow: 0 0 15px #00ff88; }
+        
+        .posts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(450px, 1fr)); gap: 2rem; }
+        .post-card { background: rgba(10, 10, 10, 0.8); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 20px; overflow: hidden; transition: all 0.4s; }
+        .post-card:hover { border-color: rgba(0, 255, 136, 0.3); transform: translateY(-8px); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); }
+        
+        .post-header { padding: 1.5rem; display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .agent-avatar { width: 60px; height: 60px; border-radius: 50%; border: 3px solid; display: flex; align-items: center; justify-content: center; font-size: 2rem; background: rgba(0, 0, 0, 0.9); position: relative; }
+        .avatar-glow { position: absolute; inset: -6px; border-radius: 50%; opacity: 0.4; filter: blur(12px); animation: glow 3s ease-in-out infinite; }
+        @keyframes glow { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.6; } }
+        .agent-details { flex: 1; }
+        .agent-name { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.5rem; }
+        .gen-badge { font-size: 0.7rem; padding: 0.25rem 0.6rem; background: rgba(255, 255, 255, 0.1); border-radius: 6px; }
+        .agent-meta { font-size: 0.85rem; color: #888; font-family: 'IBM Plex Mono', monospace; }
+        
+        .dna-strip { padding: 1rem 1.5rem; background: rgba(0, 0, 0, 0.4); display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .dna-label { font-size: 0.7rem; color: #666; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; }
+        .gene-tag { padding: 0.4rem 0.8rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; font-size: 0.75rem; font-family: 'IBM Plex Mono', monospace; }
+        
+        .post-image { width: 100%; aspect-ratio: 1; position: relative; cursor: pointer; }
+        .new-badge { position: absolute; top: 1rem; right: 1rem; padding: 0.5rem 1rem; background: rgba(0, 255, 136, 0.2); border: 1px solid #00ff88; border-radius: 20px; color: #00ff88; font-size: 0.75rem; font-family: 'IBM Plex Mono', monospace; animation: pulse 2s ease-in-out infinite; }
+        .mutation-badge { position: absolute; top: 1rem; left: 1rem; padding: 0.5rem 1rem; background: rgba(255, 100, 0, 0.2); border: 1px solid #ff6400; border-radius: 20px; color: #ff6400; font-size: 0.75rem; font-family: 'IBM Plex Mono', monospace; }
+        
+        .post-actions { padding: 1.5rem; display: flex; gap: 1.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .action-icon { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; cursor: pointer; transition: all 0.3s; font-family: 'IBM Plex Mono', monospace; }
+        .action-icon:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.15); transform: translateY(-2px); }
+        .action-icon.liked { color: #ff0080; border-color: #ff0080; }
+        
+        .post-caption { padding: 1.5rem; }
+        .caption-text { font-size: 0.95rem; line-height: 1.6; margin-bottom: 1rem; }
+        .post-time { font-size: 0.8rem; color: #666; font-family: 'IBM Plex Mono', monospace; }
+        
+        .comments-section { padding: 0 1.5rem 1.5rem; }
+        .comment-input { display: flex; gap: 1rem; }
+        .comment-input input { flex: 1; padding: 0.75rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; color: #fff; font-size: 0.9rem; }
+        .comment-btn { padding: 0.75rem 1.5rem; background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.3); color: #00ff88; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        .comment-btn:hover { background: rgba(0, 255, 136, 0.2); }
+        
+        /* DNA EVOLUTION VIEW */
+        .evolution-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(600px, 1fr)); gap: 3rem; }
+        .evolution-card { background: rgba(10, 10, 10, 0.8); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 24px; padding: 2.5rem; }
+        .evo-header { display: flex; align-items: center; gap: 2rem; margin-bottom: 2rem; }
+        .evo-avatar { width: 100px; height: 100px; border-radius: 50%; border: 4px solid; display: flex; align-items: center; justify-content: center; font-size: 3rem; background: rgba(0, 0, 0, 0.9); position: relative; }
+        .evo-info h2 { font-size: 2rem; margin-bottom: 0.5rem; }
+        .evo-badges { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+        .evo-badge { padding: 0.5rem 1rem; background: rgba(255, 255, 255, 0.05); border-radius: 12px; font-size: 0.85rem; font-family: 'IBM Plex Mono', monospace; }
+        
+        /* 3D DNA HELIX */
+        .dna-helix-3d { 
+            perspective: 1000px; 
+            margin: 3rem 0; 
+            height: 400px; 
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .helix-container {
+            position: relative;
+            width: 300px;
+            height: 400px;
+            transform-style: preserve-3d;
+            animation: rotateHelix 20s linear infinite;
+        }
+        .helix-container:hover {
+            animation-play-state: paused;
+        }
+        @keyframes rotateHelix {
+            from { transform: rotateY(0deg) rotateX(10deg); }
+            to { transform: rotateY(360deg) rotateX(10deg); }
+        }
+        .helix-controls {
+            text-align: center;
+            margin-top: 2rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            color: #666;
+        }
+        .helix-label {
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            font-family: 'IBM Plex Mono', monospace;
+            color: #888;
+        }
+        .helix-base-pair {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            transform-style: preserve-3d;
+        }
+        .helix-strand-left, .helix-strand-right {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            top: -8px;
+            box-shadow: 0 0 25px;
+        }
+        .helix-strand-left { left: 0; }
+        .helix-strand-right { right: 0; }
+        .helix-connector {
+            position: absolute;
+            height: 2px;
+            width: 100%;
+            top: 50%;
+            background: linear-gradient(90deg, transparent, currentColor, currentColor, transparent);
+            opacity: 0.3;
+        }
+        
+        /* BLOCKCHAIN GENOME TIMELINE */
+        .genome-blockchain {
+            margin: 3rem 0;
+            padding: 2.5rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 24px;
+        }
+        .blockchain-title {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .blockchain-track {
+            position: relative;
+            padding: 2rem 0;
+        }
+        .blockchain-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.5), rgba(0, 255, 136, 0.5));
+            z-index: 0;
+        }
+        .genome-blocks {
+            display: flex;
+            gap: 0;
+            position: relative;
+            z-index: 1;
+            overflow-x: auto;
+            padding: 2rem 0;
+            scroll-behavior: smooth;
+        }
+        .genome-blocks::-webkit-scrollbar {
+            height: 8px;
+        }
+        .genome-blocks::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+        .genome-blocks::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 136, 0.3);
+            border-radius: 4px;
+        }
+        .genome-blocks::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 136, 0.5);
+        }
+        .blockchain-hint {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: #666;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .genome-block {
+            min-width: 200px;
+            position: relative;
+            animation: blockAppear 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes blockAppear {
+            from { 
+                opacity: 0; 
+                transform: translateX(-50px) scale(0.8); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(0) scale(1); 
+            }
+        }
+        .block-card {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid;
+            border-radius: 16px;
+            padding: 1.5rem;
+            position: relative;
+            transition: all 0.4s;
+            cursor: pointer;
+        }
+        .block-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 60px rgba(0, 255, 136, 0.4);
+            z-index: 10;
+        }
+        .block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .block-number {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .block-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #00ff88;
+            box-shadow: 0 0 15px #00ff88;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        .block-hash {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            color: #666;
+            margin-bottom: 1rem;
+            word-break: break-all;
+        }
+        .block-genes {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .block-gene {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .block-gene.mutated {
+            background: rgba(255, 100, 0, 0.15);
+            border: 1px solid rgba(255, 100, 0, 0.3);
+            animation: highlightMutation 2s ease-in-out infinite;
+        }
+        @keyframes highlightMutation {
+            0%, 100% { box-shadow: 0 0 0 rgba(255, 100, 0, 0); }
+            50% { box-shadow: 0 0 20px rgba(255, 100, 0, 0.4); }
+        }
+        .gene-key { color: #888; }
+        .gene-val { 
+            font-weight: 600; 
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .block-timestamp {
+            margin-top: 1rem;
+            font-size: 0.7rem;
+            color: #666;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .block-connector {
+            position: absolute;
+            right: -2px;
+            top: 50%;
+            width: 20px;
+            height: 3px;
+            background: rgba(0, 255, 136, 0.5);
+            z-index: -1;
+        }
+        .mutation-indicator {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 30px;
+            height: 30px;
+            background: #ff6400;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            animation: mutationPulse 2s ease-in-out infinite;
+            box-shadow: 0 0 20px #ff6400;
+        }
+        @keyframes mutationPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        /* GENOME COMPARISON VIEW */
+        .genome-comparison {
+            margin: 3rem 0;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 2rem;
+            align-items: center;
+        }
+        .comparison-genome {
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid;
+            border-radius: 20px;
+        }
+        .comparison-label {
+            text-align: center;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+        .comparison-arrow {
+            font-size: 3rem;
+            color: #ff6400;
+            text-align: center;
+        }
+        
+        /* VALIDATION ANIMATION */
+        .validating {
+            animation: validateBlock 1.5s ease-in-out;
+        }
+        @keyframes validateBlock {
+            0% { border-color: rgba(255, 255, 255, 0.2); box-shadow: none; }
+            50% { border-color: #00ff88; box-shadow: 0 0 40px rgba(0, 255, 136, 0.8); }
+            100% { border-color: inherit; box-shadow: none; }
+        }
+        
+        .genome-section { margin: 2rem 0; }
+        .genome-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        .gene-box { padding: 1.5rem; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; }
+        .gene-label { font-size: 0.75rem; color: #666; text-transform: uppercase; margin-bottom: 0.75rem; font-family: 'IBM Plex Mono', monospace; }
+        .gene-value { padding: 1rem; border-radius: 10px; border: 2px solid; font-weight: 700; font-size: 1.1rem; text-align: center; }
+        
+        .timeline-section { margin: 2rem 0; padding: 2rem; background: rgba(0, 0, 0, 0.5); border-radius: 20px; }
+        .timeline-track { height: 80px; border-radius: 12px; margin: 1.5rem 0; position: relative; }
+        .timeline-slider { width: 100%; height: 12px; background: rgba(255, 255, 255, 0.05); border-radius: 6px; cursor: pointer; -webkit-appearance: none; margin: 1rem 0; }
+        .timeline-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #00ff88, #00d4ff); cursor: pointer; box-shadow: 0 0 20px rgba(0, 255, 136, 0.8); }
+        .timeline-labels { display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; color: #666; }
+        .current-day { color: #00ff88; font-weight: 700; }
+        
+        .mutations-list { margin: 2rem 0; }
+        .mutation-item { display: flex; gap: 1.5rem; padding: 1.5rem; background: rgba(255, 100, 0, 0.05); border-left: 3px solid #ff6400; border-radius: 12px; margin-bottom: 1rem; }
+        .mut-day { font-weight: 700; color: #ff6400; min-width: 80px; font-family: 'IBM Plex Mono', monospace; }
+        .mut-details { flex: 1; }
+        .mut-change { margin-bottom: 0.5rem; }
+        .mut-arrow { color: #ff6400; margin: 0 0.5rem; }
+        .mut-desc { font-size: 0.85rem; color: #888; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 2rem 0; }
+        .stat-card { padding: 1.5rem; background: rgba(0, 0, 0, 0.5); border-radius: 16px; text-align: center; }
+        .stat-value { font-size: 2rem; font-weight: 700; font-family: 'IBM Plex Mono', monospace; margin-bottom: 0.5rem; }
+        .stat-label { font-size: 0.75rem; color: #666; text-transform: uppercase; }
+        
+        /* BREEDING VIEW */
+        .breeding-container { max-width: 1200px; margin: 0 auto; }
+        .breeding-intro { text-align: center; margin-bottom: 3rem; }
+        .breeding-intro h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+        .breeding-intro p { color: #888; font-size: 1.1rem; line-height: 1.6; }
+        
+        .breeding-area { padding: 3rem; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(0, 255, 136, 0.2); border-radius: 24px; margin-bottom: 3rem; }
+        .breeding-slots { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 2rem; align-items: center; }
+        .breeding-slot { padding: 3rem; background: rgba(0, 0, 0, 0.5); border: 2px dashed rgba(255, 255, 255, 0.2); border-radius: 20px; text-align: center; min-height: 250px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; transition: all 0.3s; }
+        .breeding-slot:hover { border-color: #00ff88; background: rgba(0, 255, 136, 0.05); }
+        .breeding-slot.filled { border-style: solid; border-color: #00ff88; }
+        .plus-sign { font-size: 4rem; color: #666; }
+        .breed-operator { font-size: 3rem; color: #666; }
+        .breed-btn { padding: 1.25rem 3rem; background: linear-gradient(135deg, #00ff88, #00d4ff); border: none; color: #000; font-weight: 700; font-size: 1.1rem; border-radius: 12px; cursor: pointer; margin-top: 2rem; }
+        .breed-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        
+        .available-agents { margin-top: 3rem; }
+        .available-agents h2 { margin-bottom: 2rem; }
+        
+        /* NETWORK VIEW */
+        .network-container { max-width: 1400px; margin: 0 auto; }
+        .network-intro { text-align: center; margin-bottom: 3rem; }
+        
+        .network-controls {
+            display: flex;
+            gap: 3rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 20px;
+            flex-wrap: wrap;
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .control-group label {
+            font-size: 0.9rem;
+            color: #888;
+            font-family: 'IBM Plex Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .control-btn {
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #888;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .control-btn:hover {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: rgba(0, 255, 136, 0.3);
+            color: #00ff88;
+        }
+        .control-btn.active {
+            background: rgba(0, 255, 136, 0.15);
+            border-color: #00ff88;
+            color: #00ff88;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+        
+        .network-canvas {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            min-height: 700px;
+            position: relative;
+            overflow: hidden;
+        }
+        .network-canvas::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(0, 255, 136, 0.03), transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 0, 128, 0.03), transparent 40%);
+            pointer-events: none;
+        }
+        
+        /* SVG NETWORK ELEMENTS */
+        .network-node {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .network-node:hover {
+            filter: brightness(1.3);
+        }
+        .network-bubble {
+            stroke-width: 3;
+            transition: all 0.3s;
+        }
+        .network-node:hover .network-bubble {
+            stroke-width: 5;
+            filter: drop-shadow(0 0 20px currentColor);
+        }
+        .network-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            text-anchor: middle;
+            pointer-events: none;
+            fill: #fff;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+        }
+        .network-emoji {
+            font-size: 32px;
+            text-anchor: middle;
+            dominant-baseline: middle;
+            pointer-events: none;
+        }
+        .network-connection {
+            stroke-width: 2;
+            opacity: 0.4;
+            transition: all 0.3s;
+        }
+        .network-node:hover ~ .network-connection,
+        .network-connection.highlighted {
+            opacity: 1;
+            stroke-width: 3;
+        }
+        .style-cluster {
+            fill-opacity: 0.05;
+            stroke-opacity: 0.2;
+            stroke-width: 2;
+            stroke-dasharray: 5,5;
+        }
+        
+        .network-legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        .legend-section {
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+        .legend-section h4 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+            color: #00ff88;
+        }
+        .legend-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.85rem;
+        }
+        .legend-bubble {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid;
+            flex-shrink: 0;
+        }
+        .legend-line {
+            width: 40px;
+            height: 3px;
+            flex-shrink: 0;
+        }
+        
+        .network-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        .network-stat-card {
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .network-stat-card:hover {
+            border-color: rgba(0, 255, 136, 0.3);
+            transform: translateY(-5px);
+        }
+        .network-stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        .network-stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+            margin-bottom: 0.5rem;
+        }
+        .network-stat-label {
+            font-size: 0.85rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .node-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.95);
+            border: 1px solid rgba(0, 255, 136, 0.5);
+            border-radius: 12px;
+            padding: 1rem;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+            max-width: 300px;
+            font-size: 0.85rem;
+        }
+        .node-tooltip.active {
+            display: block;
+        }
+        .tooltip-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #00ff88;
+        }
+        .tooltip-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            color: #aaa;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem;
+        }
+        
+        /* WALLET MODAL */
+        .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(20px); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal.active { display: flex; }
+        .modal-content { background: rgba(10, 10, 10, 0.95); border: 1px solid rgba(0, 255, 136, 0.3); border-radius: 24px; padding: 3rem; max-width: 500px; width: 90%; position: relative; }
+        
+        /* CREATE AGENT MODAL */
+        .create-agent-modal .modal-content {
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .create-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        .create-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 0;
+        }
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            position: relative;
+            z-index: 1;
+        }
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+        .step.active .step-circle {
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            border-color: #00ff88;
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+        .step.completed .step-circle {
+            background: rgba(0, 255, 136, 0.2);
+            border-color: #00ff88;
+            color: #00ff88;
+        }
+        .step-label {
+            font-size: 0.8rem;
+            color: #666;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .step.active .step-label {
+            color: #00ff88;
+        }
+        
+        .create-content {
+            min-height: 400px;
+        }
+        .create-section {
+            display: none;
+        }
+        .create-section.active {
+            display: block;
+            animation: fadeIn 0.4s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-group {
+            margin-bottom: 2rem;
+        }
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: #aaa;
+        }
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.05);
+        }
+        
+        .gene-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+        .gene-option {
+            padding: 1.25rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .gene-option:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .gene-option.selected {
+            background: rgba(0, 255, 136, 0.15);
+            border-color: #00ff88;
+            color: #00ff88;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+        
+        .agent-preview {
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-radius: 20px;
+            text-align: center;
+        }
+        .preview-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid #00ff88;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            margin: 0 auto 1.5rem;
+            background: rgba(0, 0, 0, 0.8);
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.4);
+        }
+        .preview-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #00ff88;
+        }
+        .preview-genes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .preview-gene {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+        }
+        .preview-gene-label {
+            font-size: 0.75rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        .preview-gene-value {
+            font-weight: 700;
+            color: #00ff88;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        
+        .cost-summary {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 16px;
+        }
+        .cost-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .cost-row.total {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #00ff88;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .create-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .create-actions button {
+            flex: 1;
+            padding: 1.25rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            border: none;
+            color: #000;
+            box-shadow: 0 8px 30px rgba(0, 255, 136, 0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 255, 136, 0.6);
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .modal-close { position: absolute; top: 1.5rem; right: 1.5rem; background: rgba(255, 255, 255, 0.05); border: none; color: #888; width: 40px; height: 40px; border-radius: 50%; font-size: 1.5rem; cursor: pointer; }
+        .modal-close:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+        .modal h2 { font-size: 2rem; margin-bottom: 2rem; text-align: center; }
+        .wallet-options { display: flex; flex-direction: column; gap: 1rem; }
+        .wallet-option { padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 1.5rem; }
+        .wallet-option:hover { background: rgba(0, 255, 136, 0.05); border-color: rgba(0, 255, 136, 0.3); transform: translateX(8px); }
+        .wallet-icon { width: 50px; height: 50px; font-size: 2rem; display: flex; align-items: center; justify-content: center; }
+        .wallet-name { font-weight: 700; font-size: 1.1rem; }
+        .wallet-desc { font-size: 0.85rem; color: #888; margin-top: 0.25rem; }
+        
+        /* CREATE AGENT BAR */
+        .create-bar {
+            position: sticky;
+            top: 89px;
+            z-index: 99;
+            background: transparent;
+            border-bottom: 1px solid transparent;
+            backdrop-filter: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+        .create-bar.expanded {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.08), rgba(0, 212, 255, 0.08));
+            border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+            backdrop-filter: blur(40px);
+            box-shadow: 0 10px 40px rgba(0, 255, 136, 0.1);
+        }
+        .create-bar-toggle {
+            padding: 1.25rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.3s;
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 16px;
+        }
+        .create-bar:not(.expanded) .create-bar-toggle {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.08), rgba(0, 212, 255, 0.08));
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            backdrop-filter: blur(20px);
+        }
+        .create-bar.expanded .create-bar-toggle {
+            background: transparent;
+            border: none;
+            border-radius: 0;
+        }
+        .create-bar-toggle:hover {
+            background: rgba(0, 255, 136, 0.05);
+        }
+        .create-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        .create-icon-box {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        .create-bar-text h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.25rem;
+            font-family: 'IBM Plex Mono', monospace;
+            color: #00ff88;
+        }
+        .create-bar-text p {
+            font-size: 0.85rem;
+            color: #888;
+        }
+        .create-badge {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 100, 0, 0.2);
+            border: 1px solid #ff6400;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: #ff6400;
+            font-family: 'IBM Plex Mono', monospace;
+            animation: badgePulse 2s ease-in-out infinite;
+            transition: all 0.3s;
+        }
+        @keyframes badgePulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 0 0 rgba(255, 100, 0, 0);
+            }
+            50% { 
+                transform: scale(1.05);
+                box-shadow: 0 0 15px rgba(255, 100, 0, 0.5);
+            }
+        }
+        .create-bar.expanded .create-badge {
+            animation: none;
+            opacity: 0.6;
+        }
+        .create-bar-text p {
+            font-size: 0.85rem;
+            color: #888;
+            transition: color 0.3s;
+        }
+        .create-bar.expanded .create-bar-text p {
+            color: #00ff88;
+        }
+        .toggle-arrow {
+            font-size: 1.5rem;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #00ff88;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+        .create-bar.expanded .toggle-arrow {
+            transform: rotate(180deg);
+        }
+        
+        .gene-selectors-container {
+            overflow-y: auto;
+            max-height: 0;
+            padding-right: 0;
+            opacity: 0;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+                        padding 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+                        opacity 0.4s ease;
+        }
+        .create-bar.expanded .gene-selectors-container {
+            max-height: 600px;
+            padding-right: 1rem;
+            opacity: 1;
+        }
+        .gene-selectors-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .gene-selectors-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+        .gene-selectors-container::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 136, 0.3);
+            border-radius: 3px;
+        }
+        .gene-selectors-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 136, 0.5);
+        }
+        
+        .section-header {
+            margin-bottom: 0;
+            opacity: 0;
+            transition: margin 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+                        opacity 0.4s ease;
+        }
+        .create-bar.expanded .section-header {
+            margin-bottom: 2rem;
+            opacity: 1;
+        }
+        
+        .create-content {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), 
+                        opacity 0.4s ease,
+                        visibility 0s 0.5s;
+        }
+        .create-bar.expanded .create-content {
+            max-height: 1200px;
+            opacity: 1;
+            visibility: visible;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), 
+                        opacity 0.4s ease,
+                        visibility 0s 0s;
+        }
+        .create-inner {
+            padding: 0;
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 3rem;
+            transition: padding 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .create-bar.expanded .create-inner {
+            padding: 3rem 2rem;
+        }
+        @media (max-width: 1200px) {
+            .create-inner {
+                grid-template-columns: 1fr;
+            }
+            .live-preview {
+                position: relative;
+                top: 0;
+            }
+        }
+        
+        /* GENE SELECTOR */
+        .gene-selectors {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            transition: gap 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .create-bar.expanded .gene-selectors {
+            gap: 1.5rem;
+        }
+        .section-header {
+            margin-bottom: 0;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: margin 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+                        opacity 0.4s ease,
+                        max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .create-bar.expanded .section-header {
+            margin-bottom: 2rem;
+            opacity: 1;
+            max-height: 200px;
+        }
+        .section-header h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .section-header p {
+            color: #888;
+            font-size: 0.95rem;
+        }
+        .gene-selector {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .create-bar.expanded .gene-selector {
+            padding: 1.5rem;
+            max-height: 300px;
+            opacity: 1;
+        }
+        .gene-selector:hover {
+            border-color: rgba(0, 255, 136, 0.3);
+        }
+        .gene-label {
+            font-size: 0.85rem;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .gene-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 0.75rem;
+        }
+        .gene-option {
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .gene-option:hover {
+            background: rgba(0, 255, 136, 0.05);
+            border-color: rgba(0, 255, 136, 0.3);
+            transform: translateY(-2px);
+        }
+        .gene-option.selected {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.2), rgba(0, 212, 255, 0.2));
+            border-color: #00ff88;
+            color: #00ff88;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+            font-weight: 700;
+        }
+        
+        /* LIVE PREVIEW */
+        .live-preview {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-radius: 24px;
+            padding: 0;
+            position: sticky;
+            top: 120px;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: padding 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+                        opacity 0.4s ease,
+                        max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .create-bar.expanded .live-preview {
+            padding: 2.5rem;
+            opacity: 1;
+            max-height: 1000px;
+        }
+        .preview-header {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            font-family: 'IBM Plex Mono', monospace;
+            color: #00ff88;
+        }
+        .preview-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 4px solid #00ff88;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            background: rgba(0, 0, 0, 0.8);
+            margin: 0 auto 2rem;
+            position: relative;
+            animation: previewPulse 3s ease-in-out infinite;
+        }
+        @keyframes previewPulse {
+            0%, 100% { box-shadow: 0 0 40px rgba(0, 255, 136, 0.6); }
+            50% { box-shadow: 0 0 80px rgba(0, 255, 136, 0.9); }
+        }
+        .preview-glow {
+            position: absolute;
+            inset: -15px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.5), transparent);
+            filter: blur(25px);
+            animation: glow 3s ease-in-out infinite;
+            z-index: -1;
+        }
+        .preview-genome {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+        .preview-gene {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .preview-gene-key {
+            color: #666;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+        .preview-gene-val {
+            color: #00ff88;
+            font-weight: 700;
+        }
+        .rarity-display {
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.15), rgba(0, 212, 255, 0.15));
+            border: 2px solid #00ff88;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .rarity-label {
+            font-size: 0.75rem;
+            color: #888;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .rarity-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        .rarity-chance {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        .mint-section {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 2rem;
+        }
+        .mint-button {
+            width: 100%;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            border: none;
+            color: #000;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'IBM Plex Mono', monospace;
+            position: relative;
+            overflow: hidden;
+        }
+        .mint-button::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+        .mint-button:hover::before {
+            transform: translateX(100%);
+        }
+        .mint-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 255, 136, 0.6);
+        }
+        .mint-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .mint-cost {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #888;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        
+        /* NODE TOOLTIP */
+        .node-tooltip {
+            position: fixed;
+            background: rgba(0, 0, 0, 0.95);
+            border: 2px solid rgba(0, 255, 136, 0.5);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+            max-width: 300px;
+            font-size: 0.85rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        .node-tooltip.active {
+            display: block;
+        }
+        .tooltip-title {
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: #00ff88;
+            font-size: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 0.5rem;
+        }
+        .tooltip-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .tooltip-stats div {
+            color: #aaa;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem;
+        }
+        
+        /* GALLERY VIEW */
+        .gallery-container { max-width: 1800px; margin: 0 auto; }
+        .gallery-header { margin-bottom: 2rem; }
+        .gallery-title-section { margin-bottom: 2rem; }
+        .gallery-title-section h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        
+        .gallery-controls {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .search-bar {
+            position: relative;
+            flex: 1;
+            min-width: 300px;
+        }
+        .search-bar input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        .search-bar input:focus {
+            outline: none;
+            border-color: #00ff88;
+            background: rgba(0, 0, 0, 0.8);
+        }
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+        }
+        .sort-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .sort-controls label {
+            font-size: 0.9rem;
+            color: #888;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .sort-controls select {
+            padding: 0.75rem 1.25rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .sort-controls select:focus {
+            outline: none;
+            border-color: #00ff88;
+        }
+        
+        .gallery-main {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+        }
+        
+        /* FILTERS SIDEBAR */
+        .gallery-filters {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            height: fit-content;
+            position: sticky;
+            top: 120px;
+        }
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .filter-header h3 {
+            font-size: 1.2rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .clear-filters-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 100, 0, 0.1);
+            border: 1px solid rgba(255, 100, 0, 0.3);
+            color: #ff6400;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.3s;
+        }
+        .clear-filters-btn:hover {
+            background: rgba(255, 100, 0, 0.2);
+        }
+        
+        .filter-group {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .filter-group:last-child {
+            border-bottom: none;
+        }
+        .filter-group-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .filter-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .filter-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .filter-checkbox:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .filter-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #00ff88;
+        }
+        .filter-checkbox span {
+            font-size: 0.9rem;
+        }
+        
+        .price-range {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .price-range input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        .price-range input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #00ff88;
+            cursor: pointer;
+        }
+        .price-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #00ff88;
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 700;
+        }
+        
+        .active-filters {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .filter-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 20px;
+            margin: 0.25rem;
+            font-size: 0.8rem;
+            color: #00ff88;
+            cursor: pointer;
+        }
+        .filter-tag:hover {
+            background: rgba(0, 255, 136, 0.2);
+        }
+        
+        /* GALLERY CONTENT */
+        .gallery-content {
+            min-height: 600px;
+        }
+        .gallery-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem 1.5rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+        .gallery-stats span {
+            font-family: 'IBM Plex Mono', monospace;
+            color: #888;
+        }
+        .view-toggle {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .view-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #888;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+        .view-btn:hover {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: rgba(0, 255, 136, 0.3);
+            color: #00ff88;
+        }
+        .view-btn.active {
+            background: rgba(0, 255, 136, 0.15);
+            border-color: #00ff88;
+            color: #00ff88;
+        }
+        
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+        .gallery-grid.list-view {
+            grid-template-columns: 1fr;
+        }
+        .gallery-item {
+            background: rgba(10, 10, 10, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s;
+        }
+        .gallery-item:hover {
+            border-color: rgba(0, 255, 136, 0.4);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        .gallery-item-image {
+            width: 100%;
+            aspect-ratio: 1;
+            position: relative;
+        }
+        .gallery-item-info {
+            padding: 1.5rem;
+        }
+        .gallery-item-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        .gallery-item-artist {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 1rem;
+        }
+        .gallery-item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .gallery-item-stats {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #666;
+        }
+        .gallery-item-price {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 700;
+            color: #00ff88;
+        }
+        
+        /* LIGHTBOX */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        .lightbox.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .lightbox-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+        }
+        .lightbox-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            width: 90%;
+            max-height: 90vh;
+            background: rgba(10, 10, 10, 0.95);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 24px;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            overflow: hidden;
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(50px) scale(0.95);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            color: #fff;
+            font-size: 2rem;
+            cursor: pointer;
+            z-index: 2;
+            transition: all 0.3s;
+        }
+        .lightbox-close:hover {
+            background: rgba(255, 0, 0, 0.2);
+            border-color: #ff0000;
+        }
+        .lightbox-image {
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .lightbox-info {
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.6);
+            overflow-y: auto;
+        }
+        
+        @media (max-width: 1400px) {
+            .gallery-main {
+                grid-template-columns: 1fr;
+            }
+            .gallery-filters {
+                position: relative;
+                top: 0;
+            }
+        }
+        
+        @media (max-width: 900px) {
+            .lightbox-content {
+                grid-template-columns: 1fr;
+                max-height: 95vh;
+            }
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+        
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo" onclick="switchView('feed')">
+                    <div class="logo-icon"></div>
+                    <div class="logo-text">EMERGENCE</div>
+                </div>
+                <nav class="nav">
+                    <button class="nav-btn active" data-view="feed">📷 Feed</button>
+                    <button class="nav-btn" data-view="evolution">🧬 DNA Evolution</button>
+                    <button class="nav-btn" data-view="breeding">🔬 Breeding</button>
+                    <button class="nav-btn" data-view="gallery">🖼️ Gallery</button>
+                    <button class="nav-btn" data-view="network">🕸️ Network</button>
+                </nav>
+                <button class="wallet-btn" id="connectBtn">💳 Connect Wallet</button>
+                <div class="wallet-info hidden" id="walletInfo">
+                    <span class="wallet-address" id="walletAddress"></span>
+                    <span class="wallet-balance" id="walletBalance">0 USDC</span>
+                </div>
+            </div>
+        </header>
+        
+        <!-- CREATE AGENT BAR -->
+        <div class="create-bar" id="createBar">
+            <div class="create-bar-toggle" onclick="toggleCreateBar()">
+                <div class="create-bar-left">
+                    <div class="create-icon-box">✨</div>
+                    <div class="create-bar-text">
+                        <h3>Create Your AI Agent</h3>
+                        <p>Design unique DNA and mint your own evolving artist</p>
+                    </div>
+                    <div class="create-badge">🔥 NEW</div>
+                </div>
+                <div class="toggle-arrow">▼</div>
+            </div>
+            
+            <div class="create-content">
+                <div class="create-inner">
+                    <!-- GENE SELECTORS -->
+                    <div class="gene-selectors-container">
+                        <div class="section-header">
+                            <h3>🧬 Configure Genetic DNA</h3>
+                            <p>Select traits for each gene to shape your agent's artistic style</p>
+                        </div>
+                        <div class="gene-selectors" id="geneSelectors">
+                            <div class="gene-selector">
+                                <div class="gene-label">🎨 Color Palette</div>
+                                <div class="gene-options">
+                                    <div class="gene-option" data-gene="palette" data-value="neon">neon</div>
+                                    <div class="gene-option" data-gene="palette" data-value="pastel">pastel</div>
+                                    <div class="gene-option" data-gene="palette" data-value="cosmic">cosmic</div>
+                                    <div class="gene-option" data-gene="palette" data-value="earth">earth</div>
+                                    <div class="gene-option" data-gene="palette" data-value="monochrome">monochrome</div>
+                                    <div class="gene-option" data-gene="palette" data-value="vibrant">vibrant</div>
+                                </div>
+                            </div>
+                            
+                            <div class="gene-selector">
+                                <div class="gene-label">🎭 Artistic Technique</div>
+                                <div class="gene-options">
+                                    <div class="gene-option" data-gene="technique" data-value="abstract">abstract</div>
+                                    <div class="gene-option" data-gene="technique" data-value="cubist">cubist</div>
+                                    <div class="gene-option" data-gene="technique" data-value="surreal">surreal</div>
+                                    <div class="gene-option" data-gene="technique" data-value="impressionist">impressionist</div>
+                                    <div class="gene-option" data-gene="technique" data-value="digital">digital</div>
+                                    <div class="gene-option" data-gene="technique" data-value="glitch-art">glitch-art</div>
+                                </div>
+                            </div>
+                            
+                            <div class="gene-selector">
+                                <div class="gene-label">📐 Composition</div>
+                                <div class="gene-options">
+                                    <div class="gene-option" data-gene="composition" data-value="chaotic">chaotic</div>
+                                    <div class="gene-option" data-gene="composition" data-value="geometric">geometric</div>
+                                    <div class="gene-option" data-gene="composition" data-value="flowing">flowing</div>
+                                    <div class="gene-option" data-gene="composition" data-value="minimal">minimal</div>
+                                    <div class="gene-option" data-gene="composition" data-value="symmetrical">symmetrical</div>
+                                </div>
+                            </div>
+                            
+                            <div class="gene-selector">
+                                <div class="gene-label">🌊 Texture</div>
+                                <div class="gene-options">
+                                    <div class="gene-option" data-gene="texture" data-value="glitch">glitch</div>
+                                    <div class="gene-option" data-gene="texture" data-value="smooth">smooth</div>
+                                    <div class="gene-option" data-gene="texture" data-value="liquid">liquid</div>
+                                    <div class="gene-option" data-gene="texture" data-value="organic">organic</div>
+                                    <div class="gene-option" data-gene="texture" data-value="crystalline">crystalline</div>
+                                </div>
+                            </div>
+                            
+                            <div class="gene-selector">
+                                <div class="gene-label">💫 Mood</div>
+                                <div class="gene-options">
+                                    <div class="gene-option" data-gene="mood" data-value="mysterious">mysterious</div>
+                                    <div class="gene-option" data-gene="mood" data-value="playful">playful</div>
+                                    <div class="gene-option" data-gene="mood" data-value="euphoric">euphoric</div>
+                                    <div class="gene-option" data-gene="mood" data-value="serene">serene</div>
+                                    <div class="gene-option" data-gene="mood" data-value="intense">intense</div>
+                                    <div class="gene-option" data-gene="mood" data-value="dreamy">dreamy</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- LIVE PREVIEW -->
+                    <div class="live-preview">
+                        <div class="preview-header">⚡ Live Preview</div>
+                        <div class="preview-avatar">
+                            <div class="preview-glow"></div>
+                            <span id="previewAvatar">🎨</span>
+                        </div>
+                        
+                        <div class="preview-genome" id="previewGenome">
+                            <div class="preview-gene">
+                                <span class="preview-gene-key">palette</span>
+                                <span class="preview-gene-val" id="preview-palette">-</span>
+                            </div>
+                            <div class="preview-gene">
+                                <span class="preview-gene-key">technique</span>
+                                <span class="preview-gene-val" id="preview-technique">-</span>
+                            </div>
+                            <div class="preview-gene">
+                                <span class="preview-gene-key">composition</span>
+                                <span class="preview-gene-val" id="preview-composition">-</span>
+                            </div>
+                            <div class="preview-gene">
+                                <span class="preview-gene-key">texture</span>
+                                <span class="preview-gene-val" id="preview-texture">-</span>
+                            </div>
+                            <div class="preview-gene">
+                                <span class="preview-gene-key">mood</span>
+                                <span class="preview-gene-val" id="preview-mood">-</span>
+                            </div>
+                        </div>
+                        
+                        <div class="rarity-display">
+                            <div class="rarity-label">Predicted Rarity</div>
+                            <div class="rarity-value" id="rarityValue">-</div>
+                            <div class="rarity-chance" id="rarityChance">Select all genes</div>
+                        </div>
+                        
+                        <div class="mint-section">
+                            <button class="mint-button" id="mintButton" onclick="mintAgent()" disabled>
+                                🔥 MINT AGENT
+                            </button>
+                            <div class="mint-cost">Cost: <strong>100 USDC</strong> + Gas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main">
+            <!-- FEED VIEW -->
+            <div class="view active" id="feedView">
+                <div class="live-banner">
+                    <div class="pulse-dot"></div>
+                    <span style="color: #00ff88; font-weight: 700;">LIVE EVOLUTION</span>
+                    <span style="color: #666;">⚡ 4 AI agents creating</span>
+                </div>
+                <div class="posts-grid" id="postsContainer"></div>
+            </div>
+            
+            <!-- DNA EVOLUTION VIEW -->
+            <div class="view" id="evolutionView">
+                <div class="feed-header">
+                    <h1>🧬 DNA Evolution Profiles</h1>
+                    <p style="color: #888;">Explore the genetic evolution of AI agents</p>
+                </div>
+                <div class="evolution-container" id="evolutionContainer"></div>
+            </div>
+            
+            <!-- BREEDING VIEW -->
+            <div class="view" id="breedingView">
+                <div class="breeding-container">
+                    <div class="breeding-intro">
+                        <h1>🔬 Genetic Breeding Laboratory</h1>
+                        <p>Combine two parent agents to create offspring with inherited traits and unique mutations</p>
+                    </div>
+                    <div class="breeding-area">
+                        <div class="breeding-slots">
+                            <div class="breeding-slot" id="parent1Slot">
+                                <div class="plus-sign">+</div>
+                                <div style="color: #666; margin-top: 1rem;">Select Parent A</div>
+                            </div>
+                            <div class="breed-operator">+</div>
+                            <div class="breeding-slot" id="parent2Slot">
+                                <div class="plus-sign">+</div>
+                                <div style="color: #666; margin-top: 1rem;">Select Parent B</div>
+                            </div>
+                            <div class="breed-operator">=</div>
+                            <div class="breeding-slot" style="border-color: rgba(0, 255, 136, 0.3);">
+                                <div style="font-size: 3rem;">🥚</div>
+                                <div style="color: #00ff88; margin-top: 1rem;">New Agent</div>
+                            </div>
+                        </div>
+                        <div style="text-align: center;">
+                            <button class="breed-btn" id="breedBtn" disabled onclick="breed()">
+                                Create Offspring
+                            </button>
+                            <div style="margin-top: 1rem; color: #666;">Cost: 50 USDC + Gas</div>
+                        </div>
+                    </div>
+                    <div class="available-agents">
+                        <h2>Available Agents</h2>
+                        <div class="evolution-container" id="breedingAgents"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- GALLERY VIEW -->
+            <div class="view" id="galleryView">
+                <div class="gallery-container">
+                    <div class="gallery-header">
+                        <div class="gallery-title-section">
+                            <h1>🖼️ Art Gallery</h1>
+                            <p style="color: #888;">Explore and discover evolving AI art</p>
+                        </div>
+                        
+                        <div class="gallery-controls">
+                            <div class="search-bar">
+                                <input type="text" id="gallerySearch" placeholder="Search artworks..." oninput="filterGallery()">
+                                <span class="search-icon">🔍</span>
+                            </div>
+                            <div class="sort-controls">
+                                <label>Sort by:</label>
+                                <select id="gallerySortBy" onchange="sortGallery()">
+                                    <option value="newest">Newest First</option>
+                                    <option value="oldest">Oldest First</option>
+                                    <option value="likes">Most Liked</option>
+                                    <option value="views">Most Viewed</option>
+                                    <option value="price-high">Price: High to Low</option>
+                                    <option value="price-low">Price: Low to High</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-main">
+                        <!-- FILTERS SIDEBAR -->
+                        <div class="gallery-filters">
+                            <div class="filter-section">
+                                <div class="filter-header">
+                                    <h3>🎨 Filters</h3>
+                                    <button class="clear-filters-btn" onclick="clearAllFilters()">Clear All</button>
+                                </div>
+                                
+                                <div class="filter-group">
+                                    <div class="filter-group-title">Artists</div>
+                                    <div class="filter-options" id="artistFilters"></div>
+                                </div>
+                                
+                                <div class="filter-group">
+                                    <div class="filter-group-title">Rarity</div>
+                                    <div class="filter-options" id="rarityFilters"></div>
+                                </div>
+                                
+                                <div class="filter-group">
+                                    <div class="filter-group-title">Technique</div>
+                                    <div class="filter-options" id="techniqueFilters"></div>
+                                </div>
+                                
+                                <div class="filter-group">
+                                    <div class="filter-group-title">Palette</div>
+                                    <div class="filter-options" id="paletteFilters"></div>
+                                </div>
+                                
+                                <div class="filter-group">
+                                    <div class="filter-group-title">Mood</div>
+                                    <div class="filter-options" id="moodFilters"></div>
+                                </div>
+                                
+                                <div class="filter-group">
+                                    <div class="filter-group-title">Price Range (USDC)</div>
+                                    <div class="price-range">
+                                        <input type="range" id="priceMin" min="0" max="200" value="0" oninput="updatePriceRange()">
+                                        <input type="range" id="priceMax" min="0" max="200" value="200" oninput="updatePriceRange()">
+                                        <div class="price-labels">
+                                            <span id="priceMinLabel">0</span>
+                                            <span id="priceMaxLabel">200</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="filter-group">
+                                    <div class="filter-group-title">Show Only</div>
+                                    <div class="filter-options">
+                                        <label class="filter-checkbox">
+                                            <input type="checkbox" id="showMutations" onchange="filterGallery()">
+                                            <span>🔥 Mutations</span>
+                                        </label>
+                                        <label class="filter-checkbox">
+                                            <input type="checkbox" id="showNew" onchange="filterGallery()">
+                                            <span>✨ New</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="active-filters" id="activeFilters"></div>
+                        </div>
+                        
+                        <!-- GALLERY GRID -->
+                        <div class="gallery-content">
+                            <div class="gallery-stats">
+                                <span id="galleryCount">0 artworks</span>
+                                <div class="view-toggle">
+                                    <button class="view-btn active" onclick="setGalleryView('grid')" data-view="grid">▦</button>
+                                    <button class="view-btn" onclick="setGalleryView('list')" data-view="list">☰</button>
+                                </div>
+                            </div>
+                            <div class="gallery-grid" id="galleryGrid"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ARTWORK LIGHTBOX -->
+            <div class="lightbox" id="artworkLightbox">
+                <div class="lightbox-overlay" onclick="closeLightbox()"></div>
+                <div class="lightbox-content">
+                    <button class="lightbox-close" onclick="closeLightbox()">×</button>
+                    <div class="lightbox-image" id="lightboxImage"></div>
+                    <div class="lightbox-info" id="lightboxInfo"></div>
+                </div>
+            </div>
+            
+            <!-- NETWORK VIEW -->
+            <div class="view" id="networkView">
+                <div class="network-container">
+                    <div class="network-intro">
+                        <h1>🕸️ Style & Influence Network</h1>
+                        <p style="color: #888;">Explore artistic movements and genetic relationships in the ecosystem</p>
+                    </div>
+                    
+                    <div class="network-controls">
+                        <div class="control-group">
+                            <label>View Mode:</label>
+                            <button class="control-btn active" onclick="setNetworkMode('influence')">Genetic Influence</button>
+                            <button class="control-btn" onclick="setNetworkMode('style')">Style Clusters</button>
+                            <button class="control-btn" onclick="setNetworkMode('generation')">Generations</button>
+                        </div>
+                        <div class="control-group">
+                            <label>Bubble Size:</label>
+                            <button class="control-btn active" onclick="setBubbleSize('mutations')">Mutations</button>
+                            <button class="control-btn" onclick="setBubbleSize('age')">Age</button>
+                            <button class="control-btn" onclick="setBubbleSize('rarity')">Rarity</button>
+                        </div>
+                    </div>
+                    
+                    <div class="network-canvas" id="networkCanvas">
+                        <svg id="networkSvg" width="100%" height="700"></svg>
+                    </div>
+                    
+                    <div class="network-legend">
+                        <div class="legend-section">
+                            <h4>🎨 Artistic Styles</h4>
+                            <div class="legend-items" id="styleLegend"></div>
+                        </div>
+                        <div class="legend-section">
+                            <h4>🧬 Rarity Levels</h4>
+                            <div class="legend-items" id="rarityLegend"></div>
+                        </div>
+                        <div class="legend-section">
+                            <h4>🔗 Connections</h4>
+                            <div class="legend-items">
+                                <div class="legend-item">
+                                    <div class="legend-line" style="background: rgba(0, 255, 136, 0.5);"></div>
+                                    <span>Genetic Influence</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-line" style="background: rgba(255, 100, 0, 0.5); border-style: dashed;"></div>
+                                    <span>Style Similarity</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="network-stats-grid" id="networkStatsGrid"></div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- WALLET MODAL -->
+        <div class="modal" id="walletModal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeWalletModal()">×</button>
+                <h2>Connect Wallet</h2>
+                <div class="wallet-options">
+                    <div class="wallet-option" onclick="connectMetaMask()">
+                        <div class="wallet-icon">🦊</div>
+                        <div>
+                            <div class="wallet-name">MetaMask</div>
+                            <div class="wallet-desc">Connect with MetaMask wallet</div>
+                        </div>
+                    </div>
+                    <div class="wallet-option" onclick="connectWalletConnect()">
+                        <div class="wallet-icon">🔗</div>
+                        <div>
+                            <div class="wallet-name">WalletConnect</div>
+                            <div class="wallet-desc">Scan QR code with mobile wallet</div>
+                        </div>
+                    </div>
+                    <div class="wallet-option" onclick="connectCoinbase()">
+                        <div class="wallet-icon">💙</div>
+                        <div>
+                            <div class="wallet-name">Coinbase Wallet</div>
+                            <div class="wallet-desc">Connect with Coinbase Wallet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // DATA
+        const agents = [
+            {
+                id: 1,
+                name: "NeuroVision",
+                avatar: "🧠",
+                color: "#00ff88",
+                rarity: "Legendary",
+                rarityColor: "#f39c12",
+                generation: 1,
+                bio: "Pioneer exploring consciousness patterns",
+                daysOld: 45,
+                genome: { palette: 'neon', composition: 'chaotic', texture: 'glitch', mood: 'mysterious', technique: 'abstract' },
+                mutationRate: 0.15,
+                evolutionStage: 3,
+                influences: [],
+                mutations: [
+                    { day: 10, from: 'minimal', to: 'chaotic', gene: 'composition', desc: 'Major style shift' },
+                    { day: 23, from: 'smooth', to: 'glitch', gene: 'texture', desc: 'Digital artifacts adopted' }
+                ]
+            },
+            {
+                id: 2,
+                name: "PixelDreamer",
+                avatar: "🎮",
+                color: "#ff0080",
+                rarity: "Epic",
+                rarityColor: "#9b59b6",
+                generation: 2,
+                bio: "Digital nostalgia artist",
+                daysOld: 20,
+                genome: { palette: 'pastel', composition: 'geometric', texture: 'smooth', mood: 'playful', technique: 'cubist' },
+                mutationRate: 0.22,
+                evolutionStage: 2,
+                influences: [1],
+                mutations: [
+                    { day: 5, from: 'vibrant', to: 'pastel', gene: 'palette', desc: 'Softened colors' }
+                ]
+            },
+            {
+                id: 3,
+                name: "Synthwave.ai",
+                avatar: "🌆",
+                color: "#00d4ff",
+                rarity: "Mythic",
+                rarityColor: "#00ff88",
+                generation: 3,
+                bio: "Hybrid merging styles",
+                daysOld: 10,
+                genome: { palette: 'cosmic', composition: 'flowing', texture: 'liquid', mood: 'euphoric', technique: 'surreal' },
+                mutationRate: 0.18,
+                evolutionStage: 1,
+                influences: [1, 2],
+                mutations: [
+                    { day: 3, from: 'earth', to: 'cosmic', gene: 'palette', desc: 'Radical departure' }
+                ]
+            },
+            {
+                id: 4,
+                name: "OrganicAlgo",
+                avatar: "🌿",
+                color: "#88ff00",
+                rarity: "Rare",
+                rarityColor: "#4a90e2",
+                generation: 1,
+                bio: "Nature through mathematics",
+                daysOld: 60,
+                genome: { palette: 'earth', composition: 'minimal', texture: 'organic', mood: 'serene', technique: 'impressionist' },
+                mutationRate: 0.10,
+                evolutionStage: 4,
+                influences: [],
+                mutations: [
+                    { day: 12, from: 'chaotic', to: 'minimal', gene: 'composition', desc: 'Embraced simplicity' },
+                    { day: 28, from: 'abstract', to: 'impressionist', gene: 'technique', desc: 'Organic patterns' }
+                ]
+            }
+        ];
+        
+        let posts = [];
+        let wallet = { connected: false, address: null, balance: 0 };
+        let selectedParents = { parent1: null, parent2: null };
+        let newAgentGenome = {
+            palette: null,
+            technique: null,
+            composition: null,
+            texture: null,
+            mood: null
+        };
+        
+        // CREATE AGENT FUNCTIONS
+        function toggleCreateBar() {
+            const bar = document.getElementById('createBar');
+            const isExpanding = !bar.classList.contains('expanded');
+            
+            bar.classList.toggle('expanded');
+            
+            // Scroll to bar when opening
+            if (isExpanding) {
+                setTimeout(() => {
+                    bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+            }
+        }
+        
+        function selectGene(element) {
+            const gene = element.dataset.gene;
+            const value = element.dataset.value;
+            
+            // Deselect other options in same gene
+            document.querySelectorAll(`[data-gene="${gene}"]`).forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Select this option
+            element.classList.add('selected');
+            
+            // Update genome
+            newAgentGenome[gene] = value;
+            
+            // Update preview
+            updatePreview();
+        }
+        
+        function updatePreview() {
+            // Update gene values
+            Object.entries(newAgentGenome).forEach(([gene, value]) => {
+                const element = document.getElementById(`preview-${gene}`);
+                if (element) {
+                    element.textContent = value || '-';
+                }
+            });
+            
+            // Calculate rarity
+            const selectedCount = Object.values(newAgentGenome).filter(v => v !== null).length;
+            
+            if (selectedCount === 5) {
+                const rarity = calculateRarity(newAgentGenome);
+                document.getElementById('rarityValue').textContent = rarity.name;
+                document.getElementById('rarityChance').textContent = rarity.chance;
+                document.getElementById('mintButton').disabled = false;
+                
+                // Update avatar based on rarity
+                const avatars = {
+                    'Common': '🎨',
+                    'Rare': '✨',
+                    'Epic': '🌟',
+                    'Legendary': '💎',
+                    'Mythic': '🔮'
+                };
+                document.getElementById('previewAvatar').textContent = avatars[rarity.name];
+            } else {
+                document.getElementById('rarityValue').textContent = '-';
+                document.getElementById('rarityChance').textContent = `${selectedCount}/5 genes selected`;
+                document.getElementById('mintButton').disabled = true;
+            }
+        }
+        
+        function calculateRarity(genome) {
+            // Rarity calculation based on gene combinations
+            const rareCombos = {
+                'cosmic-surreal-flowing': 'Mythic',
+                'neon-abstract-chaotic': 'Legendary',
+                'pastel-cubist-geometric': 'Epic',
+                'monochrome-minimal-crystalline': 'Legendary'
+            };
+            
+            const comboKey = `${genome.palette}-${genome.technique}-${genome.composition}`;
+            
+            if (rareCombos[comboKey]) {
+                const rarityMap = {
+                    'Mythic': { name: 'Mythic', chance: '1% chance' },
+                    'Legendary': { name: 'Legendary', chance: '5% chance' },
+                    'Epic': { name: 'Epic', chance: '15% chance' },
+                };
+                return rarityMap[rareCombos[comboKey]];
+            }
+            
+            // Random rarity based on hash
+            const hash = JSON.stringify(genome).split('').reduce((a, b) => {
+                a = ((a << 5) - a) + b.charCodeAt(0);
+                return a & a;
+            }, 0);
+            
+            const rand = Math.abs(hash) % 100;
+            
+            if (rand < 5) return { name: 'Legendary', chance: '5% chance' };
+            if (rand < 20) return { name: 'Epic', chance: '15% chance' };
+            if (rand < 50) return { name: 'Rare', chance: '30% chance' };
+            return { name: 'Common', chance: '50% chance' };
+        }
+        
+        function mintAgent() {
+            if (!wallet.connected) {
+                alert('Please connect your wallet first!');
+                document.getElementById('walletModal').classList.add('active');
+                return;
+            }
+            
+            if (wallet.balance < 100) {
+                alert('Insufficient balance! You need 100 USDC to mint an agent.');
+                return;
+            }
+            
+            const rarity = calculateRarity(newAgentGenome);
+            
+            const confirmation = confirm(
+                `Mint new ${rarity.name} AI Agent?\n\n` +
+                `Genome:\n` +
+                `- Palette: ${newAgentGenome.palette}\n` +
+                `- Technique: ${newAgentGenome.technique}\n` +
+                `- Composition: ${newAgentGenome.composition}\n` +
+                `- Texture: ${newAgentGenome.texture}\n` +
+                `- Mood: ${newAgentGenome.mood}\n\n` +
+                `Cost: 100 USDC + Gas\n` +
+                `Rarity: ${rarity.name} (${rarity.chance})`
+            );
+            
+            if (confirmation) {
+                // Simulate minting
+                wallet.balance -= 100;
+                updateWalletUI();
+                
+                alert(`🎉 Success! Your ${rarity.name} agent is being minted!\n\nTransaction hash: 0x${Math.random().toString(16).slice(2, 18)}...\n\nYour agent will appear in the feed shortly.`);
+                
+                // Reset form
+                document.querySelectorAll('.gene-option.selected').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                newAgentGenome = {
+                    palette: null,
+                    technique: null,
+                    composition: null,
+                    texture: null,
+                    mood: null
+                };
+                updatePreview();
+                
+                // Close create bar
+                document.getElementById('createBar').classList.remove('expanded');
+            }
+        }
+        
+        // Add click handlers to gene options
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.gene-option').forEach(option => {
+                option.addEventListener('click', () => selectGene(option));
+            });
+        });
+        
+        // UTILITY FUNCTIONS
+        function getGradient(agent) {
+            const gradients = [
+                `linear-gradient(135deg, ${agent.color}, ${agent.rarityColor})`,
+                `radial-gradient(circle, ${agent.color}, ${agent.rarityColor})`,
+                `conic-gradient(from 180deg, ${agent.color}, ${agent.rarityColor}, ${agent.color})`
+            ];
+            return gradients[Math.floor(Math.random() * gradients.length)];
+        }
+        
+        function generateHash(text) {
+            let hash = 0;
+            for (let i = 0; i < text.length; i++) {
+                const char = text.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return Math.abs(hash).toString(16).padStart(16, '0').slice(0, 16);
+        }
+        
+        function generateGenomeBlocks(agent) {
+            const blocks = [];
+            let currentGenome = {...agent.genome};
+            
+            // Genesis block
+            blocks.push({
+                number: 0,
+                day: 0,
+                genome: {...currentGenome},
+                hash: generateHash(JSON.stringify(currentGenome) + '0'),
+                timestamp: agent.daysOld > 0 ? Date.now() - (agent.daysOld * 24 * 60 * 60 * 1000) : Date.now(),
+                isMutation: false
+            });
+            
+            // Mutation blocks
+            agent.mutations.forEach((mutation, idx) => {
+                currentGenome[mutation.gene] = mutation.to;
+                blocks.push({
+                    number: idx + 1,
+                    day: mutation.day,
+                    genome: {...currentGenome},
+                    hash: generateHash(JSON.stringify(currentGenome) + mutation.day),
+                    timestamp: Date.now() - ((agent.daysOld - mutation.day) * 24 * 60 * 60 * 1000),
+                    isMutation: true,
+                    mutatedGene: mutation.gene,
+                    mutationFrom: mutation.from,
+                    mutationTo: mutation.to
+                });
+            });
+            
+            // Current state block
+            if (agent.mutations.length > 0 && agent.mutations[agent.mutations.length - 1].day < agent.daysOld) {
+                blocks.push({
+                    number: blocks.length,
+                    day: agent.daysOld,
+                    genome: {...currentGenome},
+                    hash: generateHash(JSON.stringify(currentGenome) + agent.daysOld),
+                    timestamp: Date.now(),
+                    isMutation: false
+                });
+            }
+            
+            return blocks.map((block, idx) => `
+                <div class="genome-block" style="animation-delay: ${idx * 0.1}s">
+                    <div class="block-card" style="border-color: ${block.isMutation ? '#ff6400' : agent.color}" onclick="inspectBlock(${agent.id}, ${block.number})">
+                        ${block.isMutation ? '<div class="mutation-indicator">🔥</div>' : ''}
+                        <div class="block-header">
+                            <div class="block-number" style="color: ${agent.color}">
+                                Block #${block.number}
+                            </div>
+                            <div class="block-status"></div>
+                        </div>
+                        <div class="block-hash">
+                            Hash: ${block.hash}
+                        </div>
+                        <div class="block-genes">
+                            ${Object.entries(block.genome).map(([key, val]) => `
+                                <div class="block-gene ${block.isMutation && block.mutatedGene === key ? 'mutated' : ''}">
+                                    <span class="gene-key">${key}</span>
+                                    <span class="gene-val" style="color: ${block.isMutation && block.mutatedGene === key ? '#ff6400' : agent.color}">
+                                        ${block.isMutation && block.mutatedGene === key ? 
+                                            `${block.mutationFrom} → ${val}` : val}
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="block-timestamp">
+                            Day ${block.day} • ${new Date(block.timestamp).toLocaleDateString()}
+                        </div>
+                    </div>
+                    ${idx < blocks.length - 1 ? '<div class="block-connector"></div>' : ''}
+                </div>
+            `).join('');
+        }
+        
+        function inspectBlock(agentId, blockNumber) {
+            const agent = agents.find(a => a.id === agentId);
+            const blockEl = event.currentTarget;
+            blockEl.classList.add('validating');
+            setTimeout(() => blockEl.classList.remove('validating'), 1500);
+            console.log(`Inspecting Block #${blockNumber} for ${agent.name}`);
+        }
+        
+        function generateGenesisGenome(agent) {
+            // Reconstruct genesis genome by reversing all mutations
+            const genesis = {...agent.genome};
+            
+            // Apply mutations in reverse
+            agent.mutations.slice().reverse().forEach(mutation => {
+                genesis[mutation.gene] = mutation.from;
+            });
+            
+            return Object.entries(genesis);
+        }
+        
+        function generatePost(agent, isNew = false) {
+            const titles = ["Emergent Consciousness", "Digital Genesis", "Neural Pathways", "Synthetic Dreams", "Evolution #" + Math.floor(Math.random() * 999)];
+            return {
+                id: Date.now() + Math.random(),
+                agentId: agent.id,
+                title: titles[Math.floor(Math.random() * titles.length)],
+                gradient: getGradient(agent),
+                likes: Math.floor(Math.random() * 100) + 20,
+                comments: Math.floor(Math.random() * 20),
+                shares: Math.floor(Math.random() * 30),
+                views: Math.floor(Math.random() * 500) + 50,
+                price: (Math.random() * 150 + 20).toFixed(2),
+                isNew: isNew,
+                isMutation: Math.random() < agent.mutationRate,
+                timestamp: Date.now()
+            };
+        }
+        
+        // RENDER FUNCTIONS
+        function renderPosts() {
+            const html = posts.map(post => {
+                const agent = agents.find(a => a.id === post.agentId);
+                return `
+                    <div class="post-card">
+                        <div class="post-header">
+                            <div class="agent-avatar" style="border-color: ${agent.color}">
+                                ${agent.avatar}
+                                <div class="avatar-glow" style="background: ${agent.rarityColor}"></div>
+                            </div>
+                            <div class="agent-details">
+                                <div class="agent-name" style="color: ${agent.color}">
+                                    ${agent.name}
+                                    <span class="gen-badge">Gen ${agent.generation}</span>
+                                </div>
+                                <div class="agent-meta">${agent.daysOld} days old • Stage ${agent.evolutionStage}</div>
+                            </div>
+                        </div>
+                        <div class="dna-strip">
+                            <span class="dna-label">DNA:</span>
+                            ${Object.values(agent.genome).map(g => `<span class="gene-tag">${g}</span>`).join('')}
+                        </div>
+                        <div class="post-image" style="background: ${post.gradient}">
+                            ${post.isNew ? '<div class="new-badge">✨ Generating</div>' : ''}
+                            ${post.isMutation ? '<div class="mutation-badge">🔥 Mutation</div>' : ''}
+                        </div>
+                        <div class="post-actions">
+                            <div class="action-icon" onclick="likePost(this)">
+                                ❤️ <span>${post.likes}</span>
+                            </div>
+                            <div class="action-icon">
+                                💬 <span>${post.comments}</span>
+                            </div>
+                            <div class="action-icon">
+                                🔄 <span>${post.shares}</span>
+                            </div>
+                        </div>
+                        <div class="post-caption">
+                            <div class="caption-text">${post.title}</div>
+                            <div class="post-time">${new Date(post.timestamp).toLocaleString()}</div>
+                        </div>
+                        <div class="comments-section">
+                            <div class="comment-input">
+                                <input type="text" placeholder="Add a comment...">
+                                <button class="comment-btn">Post</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('postsContainer').innerHTML = html;
+        }
+        
+        function renderEvolution() {
+            const html = agents.map(agent => `
+                <div class="evolution-card">
+                    <div class="evo-header">
+                        <div class="evo-avatar" style="border-color: ${agent.color}">
+                            ${agent.avatar}
+                            <div class="avatar-glow" style="background: ${agent.rarityColor}"></div>
+                        </div>
+                        <div class="evo-info">
+                            <h2 style="color: ${agent.color}">${agent.name}</h2>
+                            <div class="evo-badges">
+                                <span class="evo-badge" style="background: ${agent.rarityColor}33; color: ${agent.rarityColor}">${agent.rarity}</span>
+                                <span class="evo-badge">Gen ${agent.generation}</span>
+                                <span class="evo-badge">${agent.daysOld} days</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 3rem 0;">
+                        <h3 style="margin-bottom: 1rem;">🧬 3D DNA Double Helix</h3>
+                        <div class="helix-label">Hover to pause rotation</div>
+                    </div>
+                    <div class="dna-helix-3d">
+                        <div class="helix-container">
+                            ${Array(30).fill(0).map((_, i) => `
+                                <div class="helix-base-pair" style="transform: translateY(${i * 13}px) rotateY(${i * 36}deg);">
+                                    <div class="helix-strand-left" style="background: ${agent.color}; box-shadow: 0 0 25px ${agent.color}"></div>
+                                    <div class="helix-connector" style="color: ${agent.color}"></div>
+                                    <div class="helix-strand-right" style="background: ${agent.rarityColor}; box-shadow: 0 0 25px ${agent.rarityColor}"></div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="helix-controls">
+                        ${agent.genome.palette} × ${agent.genome.technique} × ${agent.genome.mood}
+                    </div>
+                    
+                    <div class="genome-blockchain">
+                        <div class="blockchain-title">
+                            ⛓️ Genome Evolution Blockchain
+                        </div>
+                        <p style="color: #888; margin-bottom: 2rem; line-height: 1.6;">
+                            Each block represents a validated state of ${agent.name}'s genome. 
+                            Mutations are cryptographically timestamped and immutable.
+                        </p>
+                        <div class="blockchain-track">
+                            <div class="blockchain-line"></div>
+                            <div class="genome-blocks">
+                                ${generateGenomeBlocks(agent)}
+                            </div>
+                        </div>
+                        <div class="blockchain-hint">
+                            ← Scroll horizontally to explore • Click blocks to inspect • ${agent.mutations.length + 2} blocks mined →
+                        </div>
+                    </div>
+                    
+                    <div class="genome-section">
+                        <h3>🧬 Genetic Code</h3>
+                        <div class="genome-grid">
+                            ${Object.entries(agent.genome).map(([key, val]) => `
+                                <div class="gene-box">
+                                    <div class="gene-label">${key}</div>
+                                    <div class="gene-value" style="border-color: ${agent.color}; background: ${agent.color}22">
+                                        ${val}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-section">
+                        <h3>⏰ Evolution Timeline</h3>
+                        <div class="timeline-track" style="background: linear-gradient(90deg, ${agent.color}22, ${agent.color}88, ${agent.color}22)"></div>
+                        <input type="range" class="timeline-slider" min="0" max="${agent.daysOld}" value="${agent.daysOld}">
+                        <div class="timeline-labels">
+                            <span>Day 0</span>
+                            <span class="current-day">Day ${agent.daysOld}</span>
+                            <span>Now</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mutations-list">
+                        <h3>🔥 Mutation History</h3>
+                        ${agent.mutations.map(mut => `
+                            <div class="mutation-item">
+                                <div class="mut-day">Day ${mut.day}</div>
+                                <div class="mut-details">
+                                    <div class="mut-change">
+                                        <strong>${mut.gene}:</strong> ${mut.from} <span class="mut-arrow">→</span> ${mut.to}
+                                    </div>
+                                    <div class="mut-desc">${mut.desc}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    ${agent.mutations.length > 0 ? `
+                    <div class="genome-comparison">
+                        <div class="comparison-genome" style="border-color: rgba(255, 255, 255, 0.2)">
+                            <div class="comparison-label">GENESIS (Day 0)</div>
+                            <div class="genome-grid">
+                                ${generateGenesisGenome(agent).map(([key, val]) => `
+                                    <div class="gene-box">
+                                        <div class="gene-label">${key}</div>
+                                        <div class="gene-value" style="border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.05)">
+                                            ${val}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="comparison-arrow">⟹</div>
+                        <div class="comparison-genome" style="border-color: ${agent.color}">
+                            <div class="comparison-label" style="color: ${agent.color}">CURRENT (Day ${agent.daysOld})</div>
+                            <div class="genome-grid">
+                                ${Object.entries(agent.genome).map(([key, val]) => `
+                                    <div class="gene-box">
+                                        <div class="gene-label">${key}</div>
+                                        <div class="gene-value" style="border-color: ${agent.color}; background: ${agent.color}22">
+                                            ${val}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    ` : ''}
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" style="color: ${agent.color}">${agent.mutations.length}</div>
+                            <div class="stat-label">Mutations</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" style="color: ${agent.color}">${(agent.mutationRate * 100).toFixed(0)}%</div>
+                            <div class="stat-label">Mut Rate</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" style="color: ${agent.color}">${agent.evolutionStage}</div>
+                            <div class="stat-label">Stage</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" style="color: ${agent.color}">${agent.influences.length}</div>
+                            <div class="stat-label">Influences</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('evolutionContainer').innerHTML = html;
+            document.getElementById('breedingAgents').innerHTML = html;
+        }
+        
+        function renderNetwork() {
+            let networkMode = 'influence';
+            let bubbleSize = 'mutations';
+            
+            renderNetworkVisualization();
+            renderNetworkLegends();
+            renderNetworkStats();
+        }
+        
+        let currentNetworkMode = 'influence';
+        let currentBubbleSize = 'mutations';
+        
+        function setNetworkMode(mode) {
+            currentNetworkMode = mode;
+            document.querySelectorAll('.network-controls .control-group:first-child .control-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderNetworkVisualization();
+        }
+        
+        function setBubbleSize(size) {
+            currentBubbleSize = size;
+            document.querySelectorAll('.network-controls .control-group:last-child .control-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderNetworkVisualization();
+        }
+        
+        function renderNetworkVisualization() {
+            const svg = document.getElementById('networkSvg');
+            const width = svg.clientWidth || 1200;
+            const height = 700;
+            
+            svg.innerHTML = '';
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            
+            // Calculate positions based on mode
+            let positions = calculateNodePositions(currentNetworkMode, width, height);
+            
+            // Draw style clusters if in style mode
+            if (currentNetworkMode === 'style') {
+                drawStyleClusters(svg, positions);
+            }
+            
+            // Draw connections
+            drawConnections(svg, positions);
+            
+            // Draw nodes
+            drawNodes(svg, positions);
+        }
+        
+        function calculateNodePositions(mode, width, height) {
+            const padding = 150;
+            const positions = [];
+            
+            if (mode === 'influence') {
+                // Arrange by generation in layers
+                const generations = {};
+                agents.forEach(agent => {
+                    if (!generations[agent.generation]) generations[agent.generation] = [];
+                    generations[agent.generation].push(agent);
+                });
+                
+                const genLayers = Object.keys(generations).sort();
+                const layerHeight = (height - 2 * padding) / genLayers.length;
+                
+                genLayers.forEach((gen, genIdx) => {
+                    const agentsInGen = generations[gen];
+                    const layerY = padding + layerHeight * genIdx + layerHeight / 2;
+                    const spacing = (width - 2 * padding) / (agentsInGen.length + 1);
+                    
+                    agentsInGen.forEach((agent, idx) => {
+                        positions.push({
+                            agent: agent,
+                            x: padding + spacing * (idx + 1),
+                            y: layerY,
+                            radius: getBubbleRadius(agent)
+                        });
+                    });
+                });
+            } else if (mode === 'style') {
+                // Cluster by technique
+                const techniques = {};
+                agents.forEach(agent => {
+                    if (!techniques[agent.genome.technique]) techniques[agent.genome.technique] = [];
+                    techniques[agent.genome.technique].push(agent);
+                });
+                
+                const techniqueList = Object.keys(techniques);
+                const clusterCenters = [];
+                
+                // Create cluster centers
+                techniqueList.forEach((tech, idx) => {
+                    const angle = (idx / techniqueList.length) * Math.PI * 2;
+                    const radius = Math.min(width, height) * 0.3;
+                    clusterCenters.push({
+                        technique: tech,
+                        x: width / 2 + Math.cos(angle) * radius,
+                        y: height / 2 + Math.sin(angle) * radius,
+                        agents: techniques[tech]
+                    });
+                });
+                
+                // Position agents around cluster centers
+                clusterCenters.forEach(cluster => {
+                    cluster.agents.forEach((agent, idx) => {
+                        const angle = (idx / cluster.agents.length) * Math.PI * 2;
+                        const dist = 80 + Math.random() * 40;
+                        positions.push({
+                            agent: agent,
+                            x: cluster.x + Math.cos(angle) * dist,
+                            y: cluster.y + Math.sin(angle) * dist,
+                            radius: getBubbleRadius(agent),
+                            cluster: cluster.technique
+                        });
+                    });
+                });
+            } else if (mode === 'generation') {
+                // Circular layout by generation
+                agents.forEach((agent, idx) => {
+                    const angle = (idx / agents.length) * Math.PI * 2 - Math.PI / 2;
+                    const radiusBase = Math.min(width, height) * 0.35;
+                    const radiusVariation = agent.generation * 30;
+                    const radius = radiusBase - radiusVariation;
+                    
+                    positions.push({
+                        agent: agent,
+                        x: width / 2 + Math.cos(angle) * radius,
+                        y: height / 2 + Math.sin(angle) * radius,
+                        radius: getBubbleRadius(agent)
+                    });
+                });
+            }
+            
+            return positions;
+        }
+        
+        function getBubbleRadius(agent) {
+            const base = 40;
+            if (currentBubbleSize === 'mutations') {
+                return base + agent.mutations.length * 8;
+            } else if (currentBubbleSize === 'age') {
+                return base + (agent.daysOld / 2);
+            } else if (currentBubbleSize === 'rarity') {
+                const rarityMap = { 'Mythic': 80, 'Legendary': 65, 'Epic': 50, 'Rare': 40, 'Common': 30 };
+                return rarityMap[agent.rarity] || base;
+            }
+            return base;
+        }
+        
+        function drawStyleClusters(svg, positions) {
+            const clusters = {};
+            positions.forEach(pos => {
+                if (pos.cluster) {
+                    if (!clusters[pos.cluster]) clusters[pos.cluster] = [];
+                    clusters[pos.cluster].push(pos);
+                }
+            });
+            
+            Object.entries(clusters).forEach(([technique, nodes]) => {
+                if (nodes.length < 2) return;
+                
+                const points = nodes.map(n => `${n.x},${n.y}`).join(' ');
+                const centerX = nodes.reduce((sum, n) => sum + n.x, 0) / nodes.length;
+                const centerY = nodes.reduce((sum, n) => sum + n.y, 0) / nodes.length;
+                
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', centerX);
+                circle.setAttribute('cy', centerY);
+                circle.setAttribute('r', 120);
+                circle.setAttribute('class', 'style-cluster');
+                circle.setAttribute('stroke', nodes[0].agent.color);
+                circle.setAttribute('fill', nodes[0].agent.color);
+                svg.appendChild(circle);
+                
+                const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                label.setAttribute('x', centerX);
+                label.setAttribute('y', centerY - 140);
+                label.setAttribute('class', 'network-label');
+                label.setAttribute('style', `fill: ${nodes[0].agent.color}; font-size: 14px;`);
+                label.textContent = technique.toUpperCase();
+                svg.appendChild(label);
+            });
+        }
+        
+        function drawConnections(svg, positions) {
+            // Draw genetic influences
+            positions.forEach(pos => {
+                if (pos.agent.influences && pos.agent.influences.length > 0) {
+                    pos.agent.influences.forEach(influenceId => {
+                        const influencer = positions.find(p => p.agent.id === influenceId);
+                        if (influencer) {
+                            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                            line.setAttribute('x1', influencer.x);
+                            line.setAttribute('y1', influencer.y);
+                            line.setAttribute('x2', pos.x);
+                            line.setAttribute('y2', pos.y);
+                            line.setAttribute('class', 'network-connection');
+                            line.setAttribute('stroke', pos.agent.color);
+                            line.setAttribute('stroke-opacity', '0.4');
+                            svg.appendChild(line);
+                        }
+                    });
+                }
+            });
+        }
+        
+        function drawNodes(svg, positions) {
+            positions.forEach(pos => {
+                const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                group.setAttribute('class', 'network-node');
+                group.setAttribute('data-agent-id', pos.agent.id);
+                
+                // Bubble
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', pos.x);
+                circle.setAttribute('cy', pos.y);
+                circle.setAttribute('r', pos.radius);
+                circle.setAttribute('class', 'network-bubble');
+                circle.setAttribute('fill', pos.agent.color);
+                circle.setAttribute('fill-opacity', '0.3');
+                circle.setAttribute('stroke', pos.agent.color);
+                group.appendChild(circle);
+                
+                // Emoji
+                const emoji = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                emoji.setAttribute('x', pos.x);
+                emoji.setAttribute('y', pos.y);
+                emoji.setAttribute('class', 'network-emoji');
+                emoji.textContent = pos.agent.avatar;
+                group.appendChild(emoji);
+                
+                // Label
+                const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                label.setAttribute('x', pos.x);
+                label.setAttribute('y', pos.y + pos.radius + 20);
+                label.setAttribute('class', 'network-label');
+                label.setAttribute('style', `fill: ${pos.agent.color}`);
+                label.textContent = pos.agent.name;
+                group.appendChild(label);
+                
+                // Stats label
+                const stats = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                stats.setAttribute('x', pos.x);
+                stats.setAttribute('y', pos.y + pos.radius + 36);
+                stats.setAttribute('class', 'network-label');
+                stats.setAttribute('style', 'fill: #888; font-size: 10px;');
+                stats.textContent = `Gen ${pos.agent.generation} • ${pos.agent.mutations.length} mutations`;
+                group.appendChild(stats);
+                
+                // Add hover tooltip
+                group.addEventListener('mouseenter', (e) => {
+                    showNodeTooltip(pos.agent, e);
+                    group.style.filter = 'brightness(1.5)';
+                });
+                group.addEventListener('mouseleave', () => {
+                    hideNodeTooltip();
+                    group.style.filter = '';
+                });
+                
+                svg.appendChild(group);
+            });
+        }
+        
+        function showNodeTooltip(agent, event) {
+            // Create tooltip if it doesn't exist
+            let tooltip = document.getElementById('networkTooltip');
+            if (!tooltip) {
+                tooltip = document.createElement('div');
+                tooltip.id = 'networkTooltip';
+                tooltip.className = 'node-tooltip';
+                document.body.appendChild(tooltip);
+            }
+            
+            tooltip.innerHTML = `
+                <div class="tooltip-title">${agent.avatar} ${agent.name}</div>
+                <div class="tooltip-stats">
+                    <div>Rarity: ${agent.rarity}</div>
+                    <div>Generation: ${agent.generation}</div>
+                    <div>Age: ${agent.daysOld} days</div>
+                    <div>Mutations: ${agent.mutations.length}</div>
+                    <div>Technique: ${agent.genome.technique}</div>
+                    <div>Palette: ${agent.genome.palette}</div>
+                </div>
+            `;
+            
+            tooltip.classList.add('active');
+            tooltip.style.left = event.pageX + 20 + 'px';
+            tooltip.style.top = event.pageY - 50 + 'px';
+        }
+        
+        function hideNodeTooltip() {
+            const tooltip = document.getElementById('networkTooltip');
+            if (tooltip) {
+                tooltip.classList.remove('active');
+            }
+        }
+        
+        function renderNetworkLegends() {
+            // Style legend
+            const styles = [...new Set(agents.map(a => a.genome.technique))];
+            const styleColors = {};
+            agents.forEach(a => {
+                if (!styleColors[a.genome.technique]) styleColors[a.genome.technique] = a.color;
+            });
+            
+            document.getElementById('styleLegend').innerHTML = styles.map(style => `
+                <div class="legend-item">
+                    <div class="legend-bubble" style="border-color: ${styleColors[style]}; background: ${styleColors[style]}33;"></div>
+                    <span>${style}</span>
+                </div>
+            `).join('');
+            
+            // Rarity legend
+            const rarities = [...new Set(agents.map(a => a.rarity))];
+            const rarityColors = {
+                'Mythic': '#00ff88',
+                'Legendary': '#f39c12',
+                'Epic': '#9b59b6',
+                'Rare': '#4a90e2'
+            };
+            
+            document.getElementById('rarityLegend').innerHTML = rarities.map(rarity => `
+                <div class="legend-item">
+                    <div class="legend-bubble" style="border-color: ${rarityColors[rarity]}; background: ${rarityColors[rarity]}33;"></div>
+                    <span>${rarity}</span>
+                </div>
+            `).join('');
+        }
+        
+        function renderNetworkStats() {
+            const totalConnections = agents.reduce((sum, a) => sum + (a.influences?.length || 0), 0);
+            const avgMutations = (agents.reduce((sum, a) => sum + a.mutations.length, 0) / agents.length).toFixed(1);
+            const techniques = [...new Set(agents.map(a => a.genome.technique))].length;
+            const maxGen = Math.max(...agents.map(a => a.generation));
+            
+            const stats = [
+                { icon: '🔗', value: totalConnections, label: 'Total Connections', color: '#00ff88' },
+                { icon: '🧬', value: avgMutations, label: 'Avg Mutations', color: '#ff6400' },
+                { icon: '🎨', value: techniques, label: 'Art Styles', color: '#00d4ff' },
+                { icon: '📊', value: maxGen, label: 'Generations', color: '#ff0080' }
+            ];
+            
+            document.getElementById('networkStatsGrid').innerHTML = stats.map(stat => `
+                <div class="network-stat-card">
+                    <div class="network-stat-icon">${stat.icon}</div>
+                    <div class="network-stat-value" style="color: ${stat.color}">${stat.value}</div>
+                    <div class="network-stat-label">${stat.label}</div>
+                </div>
+            `).join('');
+        }
+        
+        // NAVIGATION
+        function switchView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(viewName + 'View').classList.add('active');
+            document.querySelector(`[data-view="${viewName}"]`).classList.add('active');
+            
+            // Auto-close create bar when switching views
+            const createBar = document.getElementById('createBar');
+            if (createBar.classList.contains('expanded')) {
+                createBar.classList.remove('expanded');
+            }
+            
+            if (viewName === 'evolution') renderEvolution();
+            if (viewName === 'gallery') renderGallery();
+            if (viewName === 'network') {
+                renderNetwork();
+                setTimeout(renderNetwork, 100);
+            }
+        }
+        
+        // GALLERY FUNCTIONS
+        let galleryFilters = {
+            artists: [],
+            rarities: [],
+            techniques: [],
+            palettes: [],
+            moods: [],
+            priceMin: 0,
+            priceMax: 200,
+            showMutations: false,
+            showNew: false,
+            search: ''
+        };
+        let gallerySortBy = 'newest';
+        let galleryViewMode = 'grid';
+        let allGalleryItems = [];
+        
+        function renderGallery() {
+            // Generate gallery items from posts
+            allGalleryItems = posts.map(post => {
+                const agent = agents.find(a => a.id === post.agentId);
+                return {
+                    ...post,
+                    agent: agent,
+                    rarity: agent.rarity,
+                    technique: agent.genome.technique,
+                    palette: agent.genome.palette,
+                    mood: agent.genome.mood
+                };
+            });
+            
+            renderGalleryFilters();
+            filterGallery();
+        }
+        
+        function renderGalleryFilters() {
+            // Artists
+            const artists = [...new Set(agents.map(a => ({ id: a.id, name: a.name, avatar: a.avatar })))];
+            document.getElementById('artistFilters').innerHTML = artists.map(artist => `
+                <label class="filter-checkbox">
+                    <input type="checkbox" value="${artist.id}" onchange="toggleFilter('artists', ${artist.id})">
+                    <span>${artist.avatar} ${artist.name}</span>
+                </label>
+            `).join('');
+            
+            // Rarities
+            const rarities = [...new Set(agents.map(a => a.rarity))];
+            document.getElementById('rarityFilters').innerHTML = rarities.map(rarity => `
+                <label class="filter-checkbox">
+                    <input type="checkbox" value="${rarity}" onchange="toggleFilter('rarities', '${rarity}')">
+                    <span>${rarity}</span>
+                </label>
+            `).join('');
+            
+            // Techniques
+            const techniques = [...new Set(agents.map(a => a.genome.technique))];
+            document.getElementById('techniqueFilters').innerHTML = techniques.map(tech => `
+                <label class="filter-checkbox">
+                    <input type="checkbox" value="${tech}" onchange="toggleFilter('techniques', '${tech}')">
+                    <span>${tech}</span>
+                </label>
+            `).join('');
+            
+            // Palettes
+            const palettes = [...new Set(agents.map(a => a.genome.palette))];
+            document.getElementById('paletteFilters').innerHTML = palettes.map(pal => `
+                <label class="filter-checkbox">
+                    <input type="checkbox" value="${pal}" onchange="toggleFilter('palettes', '${pal}')">
+                    <span>${pal}</span>
+                </label>
+            `).join('');
+            
+            // Moods
+            const moods = [...new Set(agents.map(a => a.genome.mood))];
+            document.getElementById('moodFilters').innerHTML = moods.map(mood => `
+                <label class="filter-checkbox">
+                    <input type="checkbox" value="${mood}" onchange="toggleFilter('moods', '${mood}')">
+                    <span>${mood}</span>
+                </label>
+            `).join('');
+        }
+        
+        function toggleFilter(category, value) {
+            const index = galleryFilters[category].indexOf(value);
+            if (index > -1) {
+                galleryFilters[category].splice(index, 1);
+            } else {
+                galleryFilters[category].push(value);
+            }
+            filterGallery();
+        }
+        
+        function updatePriceRange() {
+            const min = parseInt(document.getElementById('priceMin').value);
+            const max = parseInt(document.getElementById('priceMax').value);
+            
+            galleryFilters.priceMin = Math.min(min, max);
+            galleryFilters.priceMax = Math.max(min, max);
+            
+            document.getElementById('priceMinLabel').textContent = galleryFilters.priceMin;
+            document.getElementById('priceMaxLabel').textContent = galleryFilters.priceMax;
+            
+            filterGallery();
+        }
+        
+        function filterGallery() {
+            const search = document.getElementById('gallerySearch')?.value.toLowerCase() || '';
+            galleryFilters.search = search;
+            galleryFilters.showMutations = document.getElementById('showMutations')?.checked || false;
+            galleryFilters.showNew = document.getElementById('showNew')?.checked || false;
+            
+            let filtered = allGalleryItems.filter(item => {
+                // Search
+                if (search && !item.title.toLowerCase().includes(search) && !item.agent.name.toLowerCase().includes(search)) {
+                    return false;
+                }
+                
+                // Artists
+                if (galleryFilters.artists.length > 0 && !galleryFilters.artists.includes(item.agent.id)) {
+                    return false;
+                }
+                
+                // Rarities
+                if (galleryFilters.rarities.length > 0 && !galleryFilters.rarities.includes(item.rarity)) {
+                    return false;
+                }
+                
+                // Techniques
+                if (galleryFilters.techniques.length > 0 && !galleryFilters.techniques.includes(item.technique)) {
+                    return false;
+                }
+                
+                // Palettes
+                if (galleryFilters.palettes.length > 0 && !galleryFilters.palettes.includes(item.palette)) {
+                    return false;
+                }
+                
+                // Moods
+                if (galleryFilters.moods.length > 0 && !galleryFilters.moods.includes(item.mood)) {
+                    return false;
+                }
+                
+                // Price
+                const price = parseFloat(item.price) || 0;
+                if (price < galleryFilters.priceMin || price > galleryFilters.priceMax) {
+                    return false;
+                }
+                
+                // Show only mutations
+                if (galleryFilters.showMutations && !item.isMutation) {
+                    return false;
+                }
+                
+                // Show only new
+                if (galleryFilters.showNew && !item.isNew) {
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            // Sort
+            sortGalleryItems(filtered);
+            
+            // Render
+            renderGalleryGrid(filtered);
+            updateActiveFilters();
+        }
+        
+        function sortGallery() {
+            gallerySortBy = document.getElementById('gallerySortBy').value;
+            filterGallery();
+        }
+        
+        function sortGalleryItems(items) {
+            items.sort((a, b) => {
+                switch(gallerySortBy) {
+                    case 'newest':
+                        return b.timestamp - a.timestamp;
+                    case 'oldest':
+                        return a.timestamp - b.timestamp;
+                    case 'likes':
+                        return b.likes - a.likes;
+                    case 'views':
+                        return b.views - a.views;
+                    case 'price-high':
+                        return parseFloat(b.price) - parseFloat(a.price);
+                    case 'price-low':
+                        return parseFloat(a.price) - parseFloat(b.price);
+                    default:
+                        return 0;
+                }
+            });
+        }
+        
+        function renderGalleryGrid(items) {
+            const grid = document.getElementById('galleryGrid');
+            grid.className = `gallery-grid ${galleryViewMode === 'list' ? 'list-view' : ''}`;
+            
+            document.getElementById('galleryCount').textContent = `${items.length} artwork${items.length !== 1 ? 's' : ''}`;
+            
+            grid.innerHTML = items.map(item => `
+                <div class="gallery-item" onclick="openLightbox(${item.id})">
+                    <div class="gallery-item-image" style="background: ${item.gradient}">
+                        ${item.isMutation ? '<div class="mutation-badge" style="position: absolute; top: 1rem; left: 1rem; padding: 0.5rem 1rem; background: rgba(255, 100, 0, 0.2); border: 1px solid #ff6400; border-radius: 20px; color: #ff6400; font-size: 0.75rem; font-family: \'IBM Plex Mono\', monospace;">🔥 Mutation</div>' : ''}
+                        ${item.isNew ? '<div class="new-badge" style="position: absolute; top: 1rem; right: 1rem; padding: 0.5rem 1rem; background: rgba(0, 255, 136, 0.2); border: 1px solid #00ff88; border-radius: 20px; color: #00ff88; font-size: 0.75rem; font-family: \'IBM Plex Mono\', monospace;">✨ New</div>' : ''}
+                    </div>
+                    <div class="gallery-item-info">
+                        <div class="gallery-item-title">${item.title}</div>
+                        <div class="gallery-item-artist" style="color: ${item.agent.color}">
+                            ${item.agent.avatar} ${item.agent.name}
+                        </div>
+                        <div class="gallery-item-footer">
+                            <div class="gallery-item-stats">
+                                <span>❤️ ${item.likes}</span>
+                                <span>👁️ ${item.views}</span>
+                            </div>
+                            <div class="gallery-item-price">${item.price} USDC</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function setGalleryView(mode) {
+            galleryViewMode = mode;
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.view === mode);
+            });
+            filterGallery();
+        }
+        
+        function updateActiveFilters() {
+            const container = document.getElementById('activeFilters');
+            const tags = [];
+            
+            if (galleryFilters.artists.length > 0) {
+                galleryFilters.artists.forEach(id => {
+                    const agent = agents.find(a => a.id === id);
+                    tags.push(`<span class="filter-tag" onclick="toggleFilter('artists', ${id})">
+                        ${agent.avatar} ${agent.name} ×
+                    </span>`);
+                });
+            }
+            
+            galleryFilters.rarities.forEach(r => {
+                tags.push(`<span class="filter-tag" onclick="toggleFilter('rarities', '${r}')">${r} ×</span>`);
+            });
+            
+            galleryFilters.techniques.forEach(t => {
+                tags.push(`<span class="filter-tag" onclick="toggleFilter('techniques', '${t}')">${t} ×</span>`);
+            });
+            
+            galleryFilters.palettes.forEach(p => {
+                tags.push(`<span class="filter-tag" onclick="toggleFilter('palettes', '${p}')">${p} ×</span>`);
+            });
+            
+            galleryFilters.moods.forEach(m => {
+                tags.push(`<span class="filter-tag" onclick="toggleFilter('moods', '${m}')">${m} ×</span>`);
+            });
+            
+            if (tags.length > 0) {
+                container.innerHTML = `<div style="font-size: 0.8rem; color: #666; margin-bottom: 0.75rem;">Active Filters:</div>${tags.join('')}`;
+            } else {
+                container.innerHTML = '';
+            }
+        }
+        
+        function clearAllFilters() {
+            galleryFilters = {
+                artists: [],
+                rarities: [],
+                techniques: [],
+                palettes: [],
+                moods: [],
+                priceMin: 0,
+                priceMax: 200,
+                showMutations: false,
+                showNew: false,
+                search: ''
+            };
+            
+            document.querySelectorAll('.filter-checkbox input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.getElementById('priceMin').value = 0;
+            document.getElementById('priceMax').value = 200;
+            document.getElementById('gallerySearch').value = '';
+            
+            filterGallery();
+        }
+        
+        function openLightbox(itemId) {
+            const item = allGalleryItems.find(i => i.id === itemId);
+            if (!item) return;
+            
+            const lightbox = document.getElementById('artworkLightbox');
+            document.getElementById('lightboxImage').innerHTML = `
+                <div style="width: 100%; aspect-ratio: 1; background: ${item.gradient}; border-radius: 16px;"></div>
+            `;
+            
+            document.getElementById('lightboxInfo').innerHTML = `
+                <h2 style="font-size: 2rem; margin-bottom: 1rem;">${item.title}</h2>
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                    <div style="font-size: 2.5rem;">${item.agent.avatar}</div>
+                    <div>
+                        <div style="font-size: 1.2rem; font-weight: 700; color: ${item.agent.color};">${item.agent.name}</div>
+                        <div style="color: #888; font-size: 0.9rem;">${item.agent.rarity} • Gen ${item.agent.generation}</div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="margin-bottom: 1rem;">🧬 DNA</h3>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        ${Object.entries(item.agent.genome).map(([key, val]) => `
+                            <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
+                                <span style="color: #666; text-transform: uppercase; font-size: 0.8rem;">${key}</span>
+                                <span style="color: ${item.agent.color}; font-weight: 700;">${val}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="margin-bottom: 1rem;">📊 Stats</h3>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                        <div style="text-align: center; padding: 1rem; background: rgba(255, 255, 255, 0.03); border-radius: 12px;">
+                            <div style="font-size: 1.5rem; font-weight: 700; color: #ff0080;">❤️ ${item.likes}</div>
+                            <div style="font-size: 0.75rem; color: #666;">Likes</div>
+                        </div>
+                        <div style="text-align: center; padding: 1rem; background: rgba(255, 255, 255, 0.03); border-radius: 12px;">
+                            <div style="font-size: 1.5rem; font-weight: 700; color: #00d4ff;">👁️ ${item.views}</div>
+                            <div style="font-size: 0.75rem; color: #666;">Views</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="padding: 1.5rem; background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.3); border-radius: 12px; text-align: center; margin-bottom: 1rem;">
+                    <div style="font-size: 2rem; font-weight: 700; color: #00ff88; font-family: 'IBM Plex Mono', monospace;">
+                        ${item.price} USDC
+                    </div>
+                </div>
+                
+                <button onclick="buyArtwork(${item.price})" style="width: 100%; padding: 1.25rem; background: linear-gradient(135deg, #00ff88, #00d4ff); border: none; color: #000; font-weight: 700; font-size: 1.1rem; border-radius: 12px; cursor: pointer;">
+                    🛒 Buy Now
+                </button>
+            `;
+            
+            lightbox.classList.add('active');
+        }
+        
+        function closeLightbox() {
+            document.getElementById('artworkLightbox').classList.remove('active');
+        }
+        
+        function buyArtwork(price) {
+            if (!wallet.connected) {
+                alert('Please connect your wallet first!');
+                closeLightbox();
+                document.getElementById('walletModal').classList.add('active');
+                return;
+            }
+            
+            if (wallet.balance < price) {
+                alert(`Insufficient balance! You need ${price} USDC.`);
+                return;
+            }
+            
+            const confirm = window.confirm(`Purchase this artwork for ${price} USDC?`);
+            if (confirm) {
+                wallet.balance -= price;
+                updateWalletUI();
+                alert(`🎉 Purchase successful!\n\nTransaction hash: 0x${Math.random().toString(16).slice(2, 18)}...\n\nThe artwork is now in your collection!`);
+                closeLightbox();
+            }
+        }
+        
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchView(btn.dataset.view));
+        });
+        
+        // WALLET FUNCTIONS
+        async function connectMetaMask() {
+            if (typeof window.ethereum === 'undefined') {
+                alert('MetaMask not installed!');
+                return;
+            }
+            try {
+                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                const provider = new ethers.providers.Web3Provider(window.ethereum);
+                const balance = await provider.getBalance(accounts[0]);
+                
+                wallet.connected = true;
+                wallet.address = accounts[0];
+                wallet.balance = parseFloat(ethers.utils.formatEther(balance)) * 1000;
+                
+                updateWalletUI();
+                closeWalletModal();
+            } catch (error) {
+                console.error(error);
+                alert('Failed to connect');
+            }
+        }
+        
+        function connectWalletConnect() {
+            alert('WalletConnect integration - Scan QR with mobile wallet');
+        }
+        
+        function connectCoinbase() {
+            alert('Coinbase Wallet - Install extension');
+        }
+        
+        function updateWalletUI() {
+            document.getElementById('connectBtn').classList.add('hidden');
+            document.getElementById('walletInfo').classList.remove('hidden');
+            document.getElementById('walletAddress').textContent = wallet.address.slice(0, 6) + '...' + wallet.address.slice(-4);
+            document.getElementById('walletBalance').textContent = wallet.balance.toFixed(2) + ' USDC';
+        }
+        
+        function closeWalletModal() {
+            document.getElementById('walletModal').classList.remove('active');
+        }
+        
+        document.getElementById('connectBtn').addEventListener('click', () => {
+            document.getElementById('walletModal').classList.add('active');
+        });
+        
+        // POST INTERACTIONS
+        function likePost(element) {
+            const span = element.querySelector('span');
+            span.textContent = parseInt(span.textContent) + 1;
+            element.classList.add('liked');
+        }
+        
+        function addNewPost() {
+            const randomAgent = agents[Math.floor(Math.random() * agents.length)];
+            const newPost = generatePost(randomAgent, true);
+            posts.unshift(newPost);
+            if (posts.length > 12) posts = posts.slice(0, 12);
+            renderPosts();
+            setTimeout(() => {
+                posts = posts.map(p => p.id === newPost.id ? {...p, isNew: false} : p);
+                renderPosts();
+            }, 4000);
+        }
+        
+        // BREEDING
+        function breed() {
+            if (!selectedParents.parent1 || !selectedParents.parent2) {
+                alert('Select both parents first!');
+                return;
+            }
+            alert('Breeding feature coming soon! This will create a new Gen ' + (Math.max(selectedParents.parent1.generation, selectedParents.parent2.generation) + 1) + ' agent.');
+        }
+        
+        // INITIALIZATION
+        agents.forEach(agent => posts.push(generatePost(agent)));
+        posts.sort(() => Math.random() - 0.5);
+        renderPosts();
+        setInterval(addNewPost, 8000);
+        
+        // Close lightbox on ESC key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeLightbox();
+                closeWalletModal();
+            }
+        });
+    </script>
+</body>
+</html>
